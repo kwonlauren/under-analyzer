@@ -1,0 +1,17 @@
+_build/
+*.install
+*.merlin
+*.cmi
+*.cmo
+*.cmx
+*.cmxa
+*.o
+*.a
+*.byte
+*.native
+*.annot
+*.cmti
+*.cmt
+*.cmtx
+*.pp.ml
+*.pp.mli

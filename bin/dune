@@ -1,0 +1,4 @@
+(executable
+ (public_name under-analyzer)
+ (name main)
+ (libraries under_analyzer))

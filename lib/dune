@@ -1,0 +1,8 @@
+(library
+ (name under_analyzer)
+ (wrapped false))
+
+(menhir
+ (modules parser))
+
+(ocamllex lexer)

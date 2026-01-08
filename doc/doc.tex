@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+
+\usepackage{amssymb}
+\usepackage{simplebnf}
+\usepackage{mathpartir}
+
+\newcommand\Z{\mathbb{Z}}
+\newcommand\Var{\mathbb{X}}
+\newcommand\Val{\mathbb{V}}
+\newcommand\Mem{\mathbb{M}}
+\newcommand\Lbl{\mathbb{L}}
+\newcommand\Sem{\mathbb{S}}
+\newcommand\Asn{\texttt{:=}}
+\newcommand\LC[2]{\langle #1, #2 \rangle}
+\newcommand\Next{\mathsf{next}}
+\newcommand\NextTrue{\mathsf{nextTrue}}
+\newcommand\NextFalse{\mathsf{nextFalse}}
+\newcommand{\Fix}{\operatorname{fix}}
+
+
+
+\title{Under approximation Analyzer}
+\author{Lauren Minjung Kwon}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section{Syntax of the mini Language}
+
+\begin{center}
+\begin{bnf}
+$E$ : \textsf{Expression} ::=
+| $n$ : $n \in \mathbb{Z}$
+| $E \oplus E$ : $\oplus \in \{ +, -, *, < \}$
+| $x$ : variable
+| \texttt{readInt} : input
+;;
+$C$ : \textsf{Command} ::=
+| \texttt{skip}
+| $x$ \Asn{} $E$
+| $C ; C$
+| \texttt{if} $E$ \texttt{then} $C$ \texttt{else} $C$
+| \texttt{while} $E$ \texttt{do} $C$
+\end{bnf}
+\end{center}
+
+
+\section{Concrete collecting semnatics}
+
+\subsection{Expression evaluation}
+\begin{mathpar}
+\inferrule[E-Int]
+  { }
+  { m \vdash n \Downarrow n }
+
+\inferrule[E-Var]
+  { }
+  { m \vdash x \Downarrow m(x) }
+
+\inferrule[E-BinOp]
+  { m \vdash E_1 \Downarrow n_1 \\
+    m \vdash E_2 \Downarrow n_2 \\
+    n = n_1 \oplus n_2 }
+  { m \vdash E_1 \oplus E_2 \Downarrow n }
+
+\inferrule[E-ReadInt]
+  { n \in \mathbb{Z} }
+  { m \vdash \texttt{readInt} \Downarrow n }
+\end{mathpar}
+
+\subsection{Small Step Semantics of Commands}
+
+\begin{mathpar}
+
+% Skip
+\inferrule[S-Skip]
+  { }
+  { (\LC{\ell}{\texttt{skip}},\; m) \hookrightarrow (\Next(\ell),\; m) }
+
+% Assignment
+\inferrule[S-Assign]
+  { m \vdash E \Downarrow n }
+  { (\LC{\ell}{x \Asn E},\; m) \hookrightarrow (\Next(\ell),\; m[x \mapsto n]) }
+
+% Sequence
+\inferrule[S-Seq]
+  { }
+  { (\LC{\ell}{C_1 ; C_2},\; m) \hookrightarrow (\Next(\ell),\; m) }
+
+% If
+\inferrule[S-IfTrue]
+  { m \vdash E \Downarrow n \quad n \neq 0 }
+  { (\LC{\ell}{\texttt{if } E \texttt{ then } C_1 \texttt{ else } C_2},\; m)
+      \hookrightarrow (\NextTrue(\ell),\; m) }
+
+\inferrule[S-IfFalse]
+  { m \vdash E \Downarrow 0 }
+  { (\LC{\ell}{\texttt{if } E \texttt{ then } C_1 \texttt{ else } C_2},\; m)
+      \hookrightarrow (\NextFalse(\ell),\; m) }
+
+% While
+\inferrule[S-WhileTrue]
+  { m \vdash E \Downarrow n \quad n \neq 0 }
+  { (\LC{\ell}{\texttt{while } E \texttt{ do } C},\; m)
+      \hookrightarrow (\NextTrue(\ell),\; m) }
+
+\inferrule[S-WhileFalse]
+  { m \vdash E \Downarrow 0 }
+  { (\LC{\ell}{\texttt{while } E \texttt{ do } C},\; m)
+      \hookrightarrow (\NextFalse(\ell),\; m) }
+\end{mathpar}
+
+% Types are as follows.
+% \begin{align*}
+%     \Var &&& \text{Variables} \\
+%     \Lbl &&& \text{Labels} \\
+%     \Val &= \Z + \Var && \text{Values} \\
+%     \Mem &= \Var \to \wp(\Val) && \text{Memory} \\
+%     \Sem &= \Lbl \to \Mem && \text{Semantics}
+% \end{align*}
+
+% The concrete collecting semantics of a program $S \in \Sem$ can be defined by a semantic function $F \in \Sem \to \Sem$, where $S = \Fix F$. 
+% $F$ is defined recursively with 
+
+
+\end{document}
