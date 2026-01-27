@@ -22,7 +22,7 @@ let () =
     print_endline "────────────────────────";
     print_endline (Syntax.Cmd.string_of_t ast);
     print_endline "────────────────────────";
-    print_endline (Dom.ASem.string_of_t (Analyzer.antp_cmd ast));
+    print_endline (Dom.ASem_Set.string_of_t (Analyzer.antp_cmd ast));
     print_endline "────────────────────────"
   with
   | Sys_error msg -> Printf.eprintf "❌ File error: %s\n" msg
